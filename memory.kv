@@ -1,0 +1,191 @@
+#:import dp kivy.metrics.dp
+#:import sp kivy.metrics.sp
+
+<MemoryCard>:
+	size_hint: 1, 1
+	padding: dp(4)
+
+	Button:
+		disabled: root.button_disabled or root.is_matched
+		background_normal: ""
+		background_down: ""
+		background_color: (1, 1, 1, 0)
+		on_release:
+			root.parent.on_card_pressed(root) if root.parent else None
+
+		canvas.before:
+			Color:
+				rgba: (0.94, 0.94, 0.98, 1)
+			RoundedRectangle:
+				pos: self.x + dp(2), self.y + dp(2)
+				size: self.width - dp(4), self.height - dp(4)
+				radius: [dp(12), ]
+			Color:
+				rgba: (0.70, 0.70, 0.85, 1)
+			Line:
+				rounded_rectangle: (self.x + dp(2), self.y + dp(2), self.width - dp(4), self.height - dp(4), dp(12))
+				width: dp(1.2)
+
+		FloatLayout:
+			canvas.before:
+				PushMatrix
+				Translate:
+					x: self.center_x
+					y: self.center_y
+				Scale:
+					x: root.flip_scale_x
+					y: 1
+					z: 1
+				Translate:
+					x: -self.center_x
+					y: -self.center_y
+			canvas.after:
+				PopMatrix
+
+			Image:
+				opacity: 1 if root.is_face_up else 0
+				source: root.face_source
+				allow_stretch: True
+				keep_ratio: True
+				mipmap: True
+				size_hint: 1, 1
+				pos_hint: {"x": 0, "y": 0}
+
+			Label:
+				opacity: 1 if (root.is_face_up and not root.face_source) else 0
+				text: "?"
+				bold: True
+				color: (0.25, 0.25, 0.35, 1)
+				font_size: sp(42)
+				halign: "center"
+				valign: "middle"
+				text_size: self.size
+				size_hint: 1, 1
+				pos_hint: {"x": 0, "y": 0}
+
+			Image:
+				opacity: 1 if not root.is_face_up else 0
+				source: root.parent.back_source if root.parent else ""
+				allow_stretch: True
+				keep_ratio: True
+				mipmap: True
+				size_hint: 1, 1
+				pos_hint: {"x": 0, "y": 0}
+
+<Root>:
+	padding: dp(12)
+
+	canvas.before:
+		Color:
+			rgba: (0.98, 0.98, 1, 1)
+		Rectangle:
+			pos: self.pos
+			size: self.size
+
+	BoxLayout:
+		id: board_zone
+		orientation: "vertical"
+		size_hint: 1, None
+		height: max(dp(100), root.height - header_bar.height - dp(24))
+		pos: root.x + dp(12), root.y + dp(12)
+
+		StencilView:
+			size_hint: 1, 1
+
+			AnchorLayout:
+				id: board_container
+
+				MemoryBoard:
+					id: board
+					cols: 6
+					rows: 5
+					spacing: dp(8)
+					padding: dp(4)
+
+	BoxLayout:
+		id: header_bar
+		orientation: "horizontal"
+		size_hint: 1, None
+		size_hint_y: None
+		height: dp(96)
+		spacing: dp(12)
+		padding: dp(12)
+		pos: root.x + dp(12), root.top - self.height - dp(12)
+
+		canvas.before:
+			Color:
+				rgba: (0.92, 0.92, 0.98, 1)
+			RoundedRectangle:
+				pos: self.pos
+				size: self.size
+				radius: [dp(14), ]
+
+		BoxLayout:
+			orientation: "vertical"
+			spacing: dp(4)
+
+			Label:
+				text: "Jeu de Memory"
+				font_size: sp(26)
+				bold: True
+				color: (0.20, 0.20, 0.30, 1)
+				halign: "left"
+				valign: "middle"
+				text_size: self.size
+
+			Label:
+				text: root.board.status_text if root.board else ""
+				font_size: sp(16)
+				color: (0.25, 0.25, 0.35, 1)
+				halign: "left"
+				valign: "middle"
+				text_size: self.size
+
+		GridLayout:
+			cols: 2
+			size_hint_x: None
+			width: dp(180)
+			row_default_height: dp(30)
+			row_force_default: True
+
+			Label:
+				text: "J1"
+				bold: True
+				color: (0.20, 0.20, 0.30, 1)
+				halign: "left"
+				valign: "middle"
+				text_size: self.size
+			Label:
+				text: str(root.board.player1_score) if root.board else "0"
+				bold: True
+				color: (0.20, 0.20, 0.30, 1)
+				halign: "right"
+				valign: "middle"
+				text_size: self.size
+
+			Label:
+				text: "J2"
+				bold: True
+				color: (0.20, 0.20, 0.30, 1)
+				halign: "left"
+				valign: "middle"
+				text_size: self.size
+			Label:
+				text: str(root.board.player2_score) if root.board else "0"
+				bold: True
+				color: (0.20, 0.20, 0.30, 1)
+				halign: "right"
+				valign: "middle"
+				text_size: self.size
+
+		Button:
+			text: "Nouvelle partie"
+			size_hint: None, None
+			width: dp(180)
+			height: dp(40)
+			bold: True
+			background_normal: ""
+			background_down: ""
+			background_color: (0.30, 0.42, 0.90, 1) if self.state == "down" else (0.45, 0.55, 0.95, 1)
+			color: (1, 1, 1, 1)
+			on_release: root.ids.board.start_new_game()
